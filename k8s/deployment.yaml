@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: heap-monitor-app
+spec:
+  serviceName: heap-monitor-app
+  replicas: 1
+  selector:
+    matchLabels:
+      app: heap-monitor-app
+  template:
+    metadata:
+      labels:
+        app: heap-monitor-app
+    spec:
+      containers:
+      - name: heap-monitor-app
+        image: ashishvermapu/heap-monitor-app
+        imagePullPolicy: Always
+        resources:
+          limits:
+            memory: "512Mi"
+            cpu: "1500m"
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+        env:
+        - name: JAVA_OPTS
+          value: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=75.0 -verbose:gc"
+        - name: CPU_TARGET_PERCENT
+          value: "50"
+        - name: MEMORY_ALLOC_INTERVAL_MS
+          value: "500"
+        ports:
+        - containerPort: 8080
